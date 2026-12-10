@@ -1,0 +1,103 @@
+name: Compilar IPA de Pulso Demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: Ejecutar pruebas de unidad e interfaz en el simulador
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulso-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    name: iPhone ARM64
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Comprobar Xcode y proyecto
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "$DEVELOPER_DIR"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcodebuild -list -project LarpLocal.xcodeproj
+
+      - name: Compilar Release para iPhone sin firma
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -project LarpLocal.xcodeproj -scheme LarpLocal \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/pulso-device" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Empaquetar y validar IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/pulso-ipa"
+          app="$RUNNER_TEMP/pulso-device/Build/Products/Release-iphoneos/LarpLocal.app"
+          ipa="$GITHUB_WORKSPACE/dist/PulsoDemo-unsigned.ipa"
+          mkdir -p "$stage/Payload" "$(dirname "$ipa")"
+          test -d "$app"
+          ditto "$app" "$stage/Payload/LarpLocal.app"
+          test "$(xcrun lipo -archs "$app/LarpLocal")" = arm64
+          xcrun vtool -show-build "$app/LarpLocal"
+          (cd "$stage" && /usr/bin/zip -qr "$ipa" Payload)
+          python3 Scripts/verify_ipa.py "$ipa"
+          (cd "$(dirname "$ipa")" && shasum -a 256 "$(basename "$ipa")" > SHA256.txt)
+          ditto "$ipa" "$GITHUB_WORKSPACE/dist/MiApp.ipa"
+          python3 Scripts/verify_ipa.py "$GITHUB_WORKSPACE/dist/MiApp.ipa"
+          (cd "$GITHUB_WORKSPACE/dist" && shasum -a 256 MiApp.ipa > MiApp-SHA256.txt)
+
+      - name: Publicar el IPA verificado
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulsoDemo-iPhone-ARM64
+          path: |
+            dist/PulsoDemo-unsigned.ipa
+            dist/MiApp.ipa
+            dist/SHA256.txt
+            dist/MiApp-SHA256.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      - name: Pruebas de unidad e interfaz
+        if: github.event_name == 'push' || inputs.run_tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -project LarpLocal.xcodeproj -scheme LarpLocal \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' \
+            -derivedDataPath "$RUNNER_TEMP/pulso-simulator" \
+            -resultBundlePath "$RUNNER_TEMP/PulsoTests.xcresult" \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
+
+      - name: Conservar resultados de pruebas fallidas
+        if: failure() && (github.event_name == 'push' || inputs.run_tests)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulsoDemo-resultados
+          path: ${{ runner.temp }}/PulsoTests.xcresult
+          if-no-files-found: ignore
+          retention-days: 3

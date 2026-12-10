@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Pulso Demo",
+    "slug": "pulso-demo-preview",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon-1024.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pulsodemo.local"
+    },
+    "android": {
+      "package": "com.pulsodemo.local",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#181521"
+      }
+    },
+    "web": {
+      "favicon": "./assets/PulsoMark.png"
+    },
+    "plugins": [
+      "expo-asset",
+      [
+        "expo-notifications",
+        {
+          "mode": "production",
+          "color": "#553b9e",
+          "sounds": ["./assets/sounds/pedido.wav", "./assets/sounds/pago.wav"]
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pulso Demo necesita acceso a tus fotos para elegir la imagen del aviso.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}
