@@ -12,7 +12,7 @@ La compilación la hace GitHub Actions en un runner macOS gratuito. Cada subida 
 
 Descarga el ZIP del artefacto de la ejecución correcta y extrae `MiApp.ipa`:
 
-- **AltLoad en iOS 27+ (sin cable ni PC):** abre en el iPhone `altload://source?url=https://raw.githubusercontent.com/migueelo14/pulso-demo/main/source.json` y pulsa **Install** en Pulso Demo. Guía completa en [`ALTLOAD.md`](ALTLOAD.md).
+- **AltLoad en iOS 27+ (sin cable ni PC):** si ya tienes AltLoad funcionando con LocalDevVPN, abre `altload://source?url=https://raw.githubusercontent.com/migueelo14/pulso-demo/main/source.json` y pulsa **Install** en Pulso Demo. Si no tienes AltLoad, sigue la ruta `siboot` de [`ALTLOAD.md`](ALTLOAD.md), que es la que funciona hoy sin cable. Guía completa en [`ALTLOAD.md`](ALTLOAD.md).
 - **Enlace directo al artefacto verificado** (contiene `MiApp.ipa`): https://github.com/migueelo14/pulso-demo-ios/actions/runs/48535755400/artifacts/16401580437
 - Última ejecución correcta: https://github.com/migueelo14/pulso-demo-ios/actions/workflows/build-ios.yml?query=branch%3Amain+is%3Asuccess
 - Histórico de ejecuciones: https://github.com/migueelo14/pulso-demo-ios/actions
