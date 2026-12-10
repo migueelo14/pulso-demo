@@ -62,4 +62,6 @@ python work\LarpLocal\Scripts\verify_ipa.py .\MiApp.ipa
 Get-FileHash .\MiApp.ipa -Algorithm SHA256
 ```
 
+**No funciona con datos móviles.** Si siboot se detiene en *Connect the VPN* con el mensaje «This iPhone is on mobile data, not Wi‑Fi», conecta el iPhone a una red Wi‑Fi, apaga los datos móviles (Ajustes → Datos móviles), reactiva el túnel *Loopback* en WireGuard y vuelve a pulsar **Start** en a‑Shell (o escribe `siboot` otra vez en la terminal).
+
 **No hemos podido probar la instalación en un iPhone real desde aquí.** Si AltLoad falla, abre Settings → Logs y copia el error; las causas habituales son LocalDevVPN desconectado, Modo de desarrollador apagado o un pairing file caducado. Para un método más contrastado, sigue la sección de Sideloadly en `INSTALAR.md`.
