@@ -67,35 +67,37 @@ Sideloadly **no tiene una CLI oficial**: no hay un comando programable con el Pr
 
 Con el iPhone y el PC en la misma Wi‑Fi, arrastra otra vez **el mismo `MiApp.ipa`** a Sideloadly con la misma cuenta y pulsa **Start**. No borres la app antes.
 
-### Sin ordenador ni cable: AltLoad / siboot en iOS 27 o posterior
+### Sin ordenador ni cable en iOS 27 o superior
 
-Sí es posible **en iOS 27 o superior**: el iPhone puede emparejarse consigo mismo. `AltLoad` (código público y gratuito) y `siboot` (el motor de instalación de SideInstaller) firman e instalan IPA en el propio teléfono con **tu Apple ID gratuito**, sin PC, sin cable y sin certificado compartido. La app se instala de forma **nativa** con su icono (no dentro de LiveContainer, salvo que elijas esa opción). Usa solo fuentes oficiales —`altload.org`, `github.com/mirazbakis/AltLoad`, `sideinstaller.net`, `github.com/FrizzleM/siboot`—: los forks pueden robar tu Apple ID.
+Sí es posible: en iOS 27+ el iPhone puede emparejarse consigo mismo. Hay **dos rutas distintas** y no conviene mezclar sus pasos. Ambas son gratis, de código abierto e instalan la app de forma **nativa** con su icono (LiveContainer es una opción, no el destino por defecto). Usa solo fuentes oficiales: `sideinstaller.net`, `github.com/FrizzleM/siboot`, `altload.org`, `github.com/mirazbakis/AltLoad`; los forks pueden robar tu Apple ID.
 
-Ruta documentada por esos proyectos:
+**Opción A — siboot / SideInstaller** (ruta más reciente; usa WireGuard):
 
-1. En el iPhone, activa **Ajustes → Privacidad y seguridad → Modo de desarrollador** y reinicia. Necesitas Wi‑Fi e iOS 27+.
-2. Instala desde la App Store las apps gratuitas **a‑Shell mini** (o a‑Shell) y **WireGuard**. (`LocalDevVPN` fue retirado de la App Store; WireGuard lo sustituye.)
-3. Descarga `Loopback.conf` desde https://sideinstaller.net/loopback , impórtalo en WireGuard (**+ → Crear desde archivo o archivo comprimido**) y activa el túnel *Loopback*.
-4. Abre a‑Shell mini y pega exactamente esta línea (comprueba que diga `FrizzleM/siboot`):
+1. Activa **Ajustes → Privacidad y seguridad → Modo de desarrollador** y reinicia. Necesitas Wi‑Fi e iOS 27+.
+2. Instala desde la App Store **a‑Shell mini** (o a‑Shell) y **WireGuard**. Descarga `Loopback.conf` desde https://sideinstaller.net/loopback , impórtalo en WireGuard (**+ → Crear desde archivo o archivo comprimido**) y activa el túnel *Loopback*.
+3. Abre a‑Shell mini y pega exactamente esta línea (comprueba que diga `FrizzleM/siboot`):
 
    ```sh
    curl -fsSL https://raw.githubusercontent.com/FrizzleM/siboot/main/ashell/install.sh | sh
    ```
 
-5. Pulsa **Start pairing**, mantén a‑Shell abierto y ve a **Ajustes → Privacidad y seguridad → Modo de desarrollador → Pair with siboot**; introduce el código de 6 dígitos y tu passcode.
-6. Inicia sesión con tu Apple ID (el gratuito funciona; la contraseña va solo a Apple) y confía en el perfil en **Ajustes → General → VPN y gestión de dispositivos**. Mantén a‑Shell abierto mientras instala.
-7. Guarda `MiApp.ipa` en **Archivos** (descárgalo en Safari desde el enlace del artefacto) y en la pestaña *Install* de siboot elige **cualquier IPA → desde Archivos**, selecciónalo y pulsa **Install**. También puedes instalar `AltLoad.ipa` desde su release y usar AltLoad → *Any IPA* para el mismo fin.
-8. Renovación: con Apple ID gratuito la firma dura 7 días; siboot (*My apps* / `siboot refresh` desde Atajos) y AltLoad renuevan antes de que caduque, desde el propio iPhone.
+4. Pulsa **Start pairing**, mantén a‑Shell abierto y ve a **Ajustes → Privacidad y seguridad → Modo de desarrollador → Pair with siboot**; introduce el código de 6 dígitos y tu passcode.
+5. Inicia sesión con tu Apple ID (el gratuito funciona; la contraseña va solo a Apple) y confía en el perfil en **Ajustes → General → VPN y gestión de dispositivos**. Mantén a‑Shell abierto mientras instala.
+6. Guarda `MiApp.ipa` en **Archivos** (descárgalo en Safari desde https://raw.githubusercontent.com/migueelo14/pulso-demo/main/MiApp.ipa ) y en *Install* elige **cualquier IPA → desde Archivos**, selecciónalo y pulsa **Install**.
+7. Renovación: con Apple ID gratuito la firma dura 7 días; siboot (*My apps* / `siboot refresh` desde Atajos) renueva desde el propio iPhone.
 
-En **iOS 17.4–26** estas herramientas necesitan un *pairing file* creado una vez en un PC (iloader o idevice_pair; desde 26.4 debe ser remoto). En **iOS 17.3 o anterior** no funcionan. Son proyectos nuevos y experimentales (2026): no los hemos probado en un dispositivo desde aquí; verifica siempre la versión y las notas de compatibilidad antes de fiarte de ellos. Para una instalación de Producción con menos novedades, la vía Sideloadly de las secciones 2–4 sigue siendo la contrastada.
+**Opción B — AltLoad** (también sin cable en iOS 27+, pero **pide LocalDevVPN**, no WireGuard; WireGuard + `Loopback.conf` es exclusivo de SideInstaller v2.5.0). Si LocalDevVPN ya no figura en tu App Store, usa la opción A. Para instalar AltLoad, añade su fuente desde AltStore/SideStore o descarga su IPA de `github.com/mirazbakis/AltLoad/releases` y fírmalo tú; **no uses el `install.sh` de siboot para instalar AltLoad**. Después, *Any IPA* → `MiApp.ipa` y renovación automática antes de los 7 días.
+
+En **iOS 17.4–26** ambas necesitan un *pairing file* creado una vez en un PC (desde 26.4 debe ser remoto); en **iOS 17.3 o anterior** no funcionan. La cuenta gratuita permite **3 apps activas** y **10 App IDs por semana**. Son proyectos nuevos y experimentales (2026): no los hemos probado en un iPhone desde aquí; contrasta siempre la versión y sus notas. Para una instalación con menos novedades, Sideloadly (secciones 2–4) sigue siendo la vía contrastada.
 
 ### Métodos gratis frente a esta app
 
 | Método | Gratis | Sin USB | App nativa | Matiz |
 | --- | --- | --- | --- | --- |
-| Sideloadly (Wi‑Fi) | Sí | Solo tras emparejar por USB una vez | Sí | El más contrastado; el PC debe estar disponible para renovar. |
-| SideStore / iloader | Sí | Renueva sin PC, pero la instalación inicial exige USB | Sí | Necesita `LocalDevVPN`/WireGuard y refresco desde el iPhone. |
-| AltLoad / siboot | Sí | **Sí, en iOS 27+** (emparejamiento en el propio iPhone) | Sí | Experimental y de código abierto; usa solo fuentes oficiales. |
+| Sideloadly (Wi‑Fi) | Sí | Solo tras emparejar por USB una vez | Sí | El más contrastado; PC disponible para renovar. |
+| SideStore / iloader | Sí | Renueva sin PC, pero la instalación inicial exige USB | Sí | Necesita VPN local (LocalDevVPN o WireGuard). |
+| siboot / SideInstaller | Sí | **Sí, en iOS 27+** | Sí | Ruta actual con WireGuard; experimental. |
+| AltLoad | Sí | **Sí, en iOS 27+** | Sí | Experimental; requiere LocalDevVPN y fuentes oficiales. |
 | Sideloadly + cable | Sí | No | Sí | Instalación clásica, sin sorpresas. |
 
 ## 5. Compilar de nuevo (opcional)
