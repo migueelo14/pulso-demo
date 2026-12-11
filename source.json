@@ -1,8 +1,8 @@
 {
   "name": "Pulso Demo",
   "identifier": "com.pulsodemo.local.source",
-  "subtitle": "Avisos de pedido y pago que se leen como reales.",
-  "description": "Fuente oficial de Pulso Demo: app iOS independiente, sin Expo Go, con notificaciones locales y almacenamiento local. El IPA se firma con tu propio Apple ID al instalarlo desde AltLoad.",
+  "subtitle": "Avisos reales de Shopify, Stripe, Revolut y Santander.",
+  "description": "Fuente oficial de Pulso Demo: app iOS independiente, sin Expo Go, con notificaciones locales y almacenamiento local. Cuatro plataformas editables. El IPA se firma con tu propio Apple ID al instalarlo desde AltLoad o siboot.",
   "iconURL": "https://raw.githubusercontent.com/migueelo14/pulso-demo/main/work/LarpLocal/LarpLocal/Assets.xcassets/AppIcon.appiconset/PulsoIcon.png",
   "website": "https://github.com/migueelo14/pulso-demo",
   "tintColor": "#5B47A8",
@@ -14,18 +14,18 @@
       "name": "Pulso Demo",
       "bundleIdentifier": "com.pulsodemo.local",
       "developerName": "Pulso Demo",
-      "subtitle": "Pedidos y pagos de demostración",
-      "localizedDescription": "Prepara y programa avisos locales de Shopify y Stripe que se leen como reales. Todo funciona sin conexión una vez instalada.",
+      "subtitle": "Pedidos, pagos y dinero recibido",
+      "localizedDescription": "Prepara y programa avisos locales de Shopify, Stripe, Revolut y Santander que se leen como reales. Todo funciona sin conexión una vez instalada.",
       "iconURL": "https://raw.githubusercontent.com/migueelo14/pulso-demo/main/work/LarpLocal/LarpLocal/Assets.xcassets/AppIcon.appiconset/PulsoIcon.png",
       "tintColor": "#5B47A8",
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.0",
-          "date": "2026-12-10T13:30:00Z",
-          "localizedDescription": "Primera entrega: avisos con título y subtítulo reales, logos de Shopify y Stripe, plantillas e historial.",
+          "version": "1.1.0",
+          "date": "2026-12-11T08:00:00Z",
+          "localizedDescription": "Añade Revolut y Santander como plataformas («Dinero recibido» / «Transferencia recibida»), con sus logos y textos editables; mantiene Shopify y Stripe, plantillas, historial y avisos sin conexión.",
           "downloadURL": "https://raw.githubusercontent.com/migueelo14/pulso-demo/main/MiApp.ipa",
-          "size": 770398,
+          "size": 790430,
           "minOSVersion": "17.0"
         }
       ]
