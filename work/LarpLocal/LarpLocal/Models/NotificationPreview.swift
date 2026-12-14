@@ -17,8 +17,9 @@ struct NotificationPreview: Equatable, Sendable {
         amount = units.map { CurrencyFormatter.display($0, for: template.amount) } ?? "Importe pendiente"
 
         // Aviso legible como real: el pedido de Shopify lleva su número en el
-        // título y el subtítulo manda la tienda (o el concepto de Stripe);
-        // «Subtítulo» de la plantilla solo entra cuando falta el dato real.
+        // título y el subtítulo manda la tienda; Stripe, Revolut y Santander usan
+        // el concepto sin número de pedido. «Subtítulo» de la plantilla solo
+        // entra cuando falta el dato real.
         switch template.platform {
         case .shopify:
             let base = template.title.trimmingCharacters(in: trim)
@@ -26,7 +27,7 @@ struct NotificationPreview: Equatable, Sendable {
             let shopifySubtitle = [store, items].filter { !$0.isEmpty }.joined(separator: " · ")
             subtitle = shopifySubtitle.isEmpty ? extra : shopifySubtitle
             details = [store, order, items].filter { !$0.isEmpty }.joined(separator: " · ")
-        case .stripe:
+        case .stripe, .revolut, .santander:
             title = template.title.trimmingCharacters(in: trim)
             subtitle = concept.isEmpty ? extra : concept
             details = concept

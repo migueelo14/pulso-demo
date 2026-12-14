@@ -4,23 +4,19 @@ import {
   StatusBar, StyleSheet, Switch, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { currencies, defaults, defaultSession, formattedAmount, notification, planSession, platforms, scheduledLimit, sessionTiming } from './pulso';
+import { applyBatch, currencies, formattedAmount, initial, notification, planSession, platformSounds, platforms, prepareBatch, sanitizeSaved, scheduledLimit, sessionTiming } from './pulso';
 
 const key = 'pulso-demo-expo/v1';
-const logos = { Shopify: require('./assets/ShopifyLogo.png'), Stripe: require('./assets/StripeLogo.png') };
+const logos = {
+  Shopify: require('./assets/ShopifyLogo.png'),
+  Stripe: require('./assets/StripeLogo.png'),
+  Revolut: require('./assets/RevolutLogo.png'),
+  Santander: require('./assets/SantanderLogo.png'),
+};
 const mark = require('./assets/PulsoMark.png');
 const tabs = ['Inicio', 'Plantillas', 'Historial', 'Ajustes'];
 const modes = ['Banner', 'Bloqueo', 'Expandida'];
 const testDelay = 5;
-const initial = () => ({
-  platform: 'Shopify',
-  appearance: 'Oscuro',
-  config: { ...defaultSession },
-  basics: Object.fromEntries(platforms.map(name => [name, defaults(name)])),
-  templates: [],
-  history: [],
-  session: null,
-});
 const palettes = {
   Oscuro: {
     bg: '#181521', surface: '#221e30', line: '#76679b', text: '#f5efff', sub: '#c4bad7',
@@ -37,6 +33,16 @@ const palettes = {
 };
 
 let notificationModule;
+
+function isExpoGo() {
+  try {
+    const constantsModule = require('expo-constants');
+    const Constants = constantsModule.default ?? constantsModule;
+    return Constants?.appOwnership === 'expo';
+  } catch {
+    return false;
+  }
+}
 
 function getNotifications() {
   if (notificationModule) return notificationModule;
@@ -146,73 +152,6 @@ function time(value = Date.now(), withSeconds = false) {
 
 function artwork(platform, template) {
   return template.image ? { uri: template.image } : logos[platform];
-}
-
-function updateSavedOrder(template) {
-  return template.order === 'DEMO-1042' ? { ...template, order: '#1042' } : template;
-}
-
-function cleanTemplate(raw, platform) {
-  const base = defaults(platform);
-  const source = raw && typeof raw === 'object' ? raw : {};
-  const out = { ...base };
-  for (const field of Object.keys(base)) {
-    if (field === 'sound' || field === 'favorite') { if (typeof source[field] === 'boolean') out[field] = source[field]; }
-    else if (field === 'image') {
-      if (source.image == null) out.image = null;
-      else if (typeof source.image === 'string' && source.image.length <= 1_600_000) out.image = source.image;
-    } else if (typeof source[field] === 'string') out[field] = source[field];
-  }
-  if (!currencies.includes(out.currency)) out.currency = base.currency;
-  if (!['Fijo', 'Aleatorio'].includes(out.amountMode)) out.amountMode = base.amountMode;
-  if (!['Antes', 'Después'].includes(out.position)) out.position = base.position;
-  if (![',', '.'].includes(out.mark)) out.mark = base.mark;
-  if (out.subtitle === 'Pedido de tienda' || out.subtitle === 'Pago de muestra') out.subtitle = '';
-  return updateSavedOrder(out);
-}
-
-function cleanConfig(raw) {
-  const base = { ...defaultSession };
-  const source = raw && typeof raw === 'object' ? raw : {};
-  const out = { ...base };
-  for (const field of Object.keys(base)) if (typeof source[field] === 'string') out[field] = source[field];
-  if (!['Sesión', 'Aviso único'].includes(out.kind)) out.kind = base.kind;
-  if (!['Actual', 'Ambas'].includes(out.group)) out.group = base.group;
-  if (!['Fijo', 'Aleatorio'].includes(out.cadence)) out.cadence = base.cadence;
-  return out;
-}
-
-function sanitizeSaved(saved) {
-  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return null;
-  const base = initial();
-  const appearance = Object.hasOwn(palettes, saved.appearance) ? saved.appearance : base.appearance;
-  const platform = platforms.includes(saved.platform) ? saved.platform : base.platform;
-  const basics = Object.fromEntries(platforms.map(name => [name, cleanTemplate(saved.basics?.[name], name)]));
-  const templates = (Array.isArray(saved.templates) ? saved.templates : [])
-    .filter(item => item && typeof item === 'object' && platforms.includes(item.platform))
-    .slice(0, 200)
-    .map((item, index) => ({
-      ...cleanTemplate(item, item.platform),
-      id: typeof item.id === 'string' && item.id ? item.id : `plantilla-${index}`,
-      platform: item.platform,
-    }));
-  const history = (Array.isArray(saved.history) ? saved.history : [])
-    .filter(item => item && typeof item === 'object' && typeof item.id === 'string' && platforms.includes(item.platform)
-      && typeof item.title === 'string' && typeof item.amount === 'string' && typeof item.result === 'string'
-      && Number.isFinite(item.date))
-    .map(item => ({ ...item, title: item.title.replace(/^(?:Prueba|DEMO) · /, '') }))
-    .sort((a, b) => b.date - a.date)
-    .slice(0, 600);
-  let session = null;
-  if (saved.session && typeof saved.session === 'object' && Number.isFinite(saved.session.end)
-    && Array.isArray(saved.session.ids)) {
-    session = {
-      end: saved.session.end,
-      ids: saved.session.ids.filter(id => typeof id === 'string'),
-      native: Boolean(saved.session.native),
-    };
-  }
-  return { ...base, appearance, platform, basics, templates, history, session, config: cleanConfig(saved.config) };
 }
 
 function imageExtension(template) {
@@ -535,10 +474,9 @@ function Pulso() {
       webTimers.current = [];
       setWebNotice(null);
       const sequence = test ? [{ delay: testDelay, platform: data.platform }] : planSession(configuration, data.platform);
-      const entries = sequence.map(item => ({
-        ...item,
-        text: notification(item.platform, data.basics[item.platform], false),
-      }));
+      // Con «Pedido incremental», los avisos de Shopify se numeran en orden
+      // cronológico. La vista previa sigue mostrando siempre el pedido actual.
+      const { entries, finalOrder } = prepareBatch(sequence, data.basics);
       const Notifications = await permitNotifications();
       const native = Boolean(Notifications);
       setMessage(test ? 'Preparando la prueba…' : 'Preparando la programación…');
@@ -574,6 +512,8 @@ function Pulso() {
       }));
 
       // Start the timers together once the permissions and attachments are ready.
+      // En Expo Go el sonido personalizado no está en el bundle: se usa el predeterminado.
+      const expoGo = isExpoGo();
       const start = Date.now();
       const results = await Promise.allSettled(requests.map(async ({ delay, platform, text, itemTemplate, suffix, file }) => {
         const id = native ? await Notifications.scheduleNotificationAsync({
@@ -583,7 +523,7 @@ function Pulso() {
             subtitle: text.subtitle,
             body: text.body,
             threadIdentifier: `pulso-${batch}`,
-            sound: itemTemplate.sound ? 'default' : false,
+            sound: itemTemplate.sound ? (expoGo ? 'default' : platformSounds[platform] ?? 'default') : false,
             ...(file ? { attachments: [{ identifier: 'pulso-logo', url: file.uri, type: null }] } : {}),
           },
           trigger: {
@@ -621,11 +561,8 @@ function Pulso() {
       if (rejected) {
         console.warn('[Pulso aviso] Programación parcial.', rejected.reason?.message);
       }
-      setData(state => ({
-        ...state,
-        history: [...queued, ...state.history].sort((a, b) => b.date - a.date).slice(0, 600),
-        session: test ? state.session : { end: queued.at(-1).date, ids: queued.map(item => item.id), native },
-      }));
+      // Solo se avanza el pedido guardado si la tanda se programó por completo.
+      setData(state => applyBatch(state, { queued, finalOrder, test, native, rejected: Boolean(rejected) }));
       setNow(Date.now());
       setSheet(null);
       if (test && native) {
@@ -914,6 +851,14 @@ function Pulso() {
                 {data.platform === 'Shopify' ? <>
                   {input('Tienda', 'store')}{input('Pedido', 'order')}
                   {input('Artículos', 'items', { keyboard: 'number-pad', max: 3 })}
+                  <View style={styles.editorHead}>
+                    {heading('Pedido incremental')}
+                    <Switch accessibilityLabel="Pedido incremental"
+                      accessibilityHint="Suma 1 al pedido en cada aviso"
+                      value={template.incrementalOrder === true}
+                      onValueChange={value => form('incrementalOrder', value)} />
+                  </View>
+                  {caption('Suma 1 al pedido en cada aviso.')}
                 </> : input('Concepto', 'concept')}
                 {heading('Importe y moneda')}
                 <Segment label="Tipo de importe" options={['Fijo', 'Aleatorio']} value={template.amountMode}
@@ -934,7 +879,7 @@ function Pulso() {
                   change={value => form('position', value)} color={color} />
                 <View style={styles.editorHead}>
                   {heading('Sonido del aviso')}
-                  <Switch accessibilityLabel="Sonido del aviso" value={template.sound}
+                  <Switch accessibilityLabel={`Sonido del aviso de ${data.platform}`} value={template.sound}
                     onValueChange={value => form('sound', value)} />
                 </View>
                 <View style={styles.buttonRow}>
@@ -947,7 +892,7 @@ function Pulso() {
                   change={value => config('kind', value)} color={color} />
                 {setting('Retraso en segundos', 'delay')}
                 {configuration.kind === 'Sesión' && <>
-                  <Segment options={['Actual', 'Ambas']} label="Plataformas" value={configuration.group}
+                  <Segment options={['Actual', 'Todas']} label="Plataformas" value={configuration.group}
                     change={value => config('group', value)} color={color} />
                   {setting('Duración en minutos', 'minutes')}
                   {setting('Número de avisos', 'count')}

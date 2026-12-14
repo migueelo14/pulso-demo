@@ -55,7 +55,7 @@ Con un Apple ID gratuito la firma dura **7 días**. Renueva **sin borrar la app*
 
 ## Verificación del archivo
 
-El IPA publicado (`MiApp.ipa`, 770.398 bytes) tiene SHA-256 `f6ee6983b55bea71981da45f80b74134e3725b274c9fe7f4cefbcca71fc0c5c6` y pasó el validador: `Payload/LarpLocal.app`, `com.pulsodemo.local`, iPhoneOS, ARM64, iOS 17.0, sin firma de desarrollador, sin entitlements y solo dependencias del sistema. Puedes comprobarlo en Windows con:
+El IPA publicado (`MiApp.ipa`, versión 1.2.0, 986.173 bytes) tiene SHA-256 `375b3e8d70e29ad36a84c3a353a23bd61a0f81617661be30a1640b2656ca4dbb` y pasó el validador: `Payload/LarpLocal.app`, `com.pulsodemo.local`, iPhoneOS, ARM64, iOS 17.0, sin firma de desarrollador, sin entitlements, solo dependencias del sistema y los tonos `shopify.wav`, `stripe.wav`, `revolut.wav` y `santander.wav` dentro del paquete. Puedes comprobarlo en Windows con:
 
 ```powershell
 python work\LarpLocal\Scripts\verify_ipa.py .\MiApp.ipa

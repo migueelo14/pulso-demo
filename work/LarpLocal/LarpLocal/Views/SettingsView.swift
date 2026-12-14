@@ -39,6 +39,10 @@ struct SettingsView: View {
             Section("Sonidos") {
                 soundButton(.order, asset: nil)
                 soundButton(.payment, asset: nil)
+                soundButton(.shopify, asset: nil)
+                soundButton(.stripe, asset: nil)
+                soundButton(.revolut, asset: nil)
+                soundButton(.santander, asset: nil)
                 soundButton(.system, asset: nil)
                 ForEach(model.availableSounds) { asset in soundButton(.imported, asset: asset) }
                 Button("Importar sonido", systemImage: "waveform.badge.plus") {

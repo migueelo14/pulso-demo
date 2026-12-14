@@ -21,11 +21,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.1.0",
-          "date": "2026-12-11T08:00:00Z",
-          "localizedDescription": "Añade Revolut y Santander como plataformas («Dinero recibido» / «Transferencia recibida»), con sus logos y textos editables; mantiene Shopify y Stripe, plantillas, historial y avisos sin conexión.",
+          "version": "1.2.0",
+          "date": "2026-12-14T09:51:00Z",
+          "localizedDescription": "Añade «Pedido incremental» al editor avanzado (Shopify suma 1 al pedido en cada aviso y guarda el último) y el tono de cada plataforma: Shopify y Santander con sus assets oficiales extraídos de sus apps, Stripe con «Rebound» de iOS y Revolut con «Argon» de Android (ninguno tiene tono propio). Mantiene las cuatro plataformas, plantillas e historial sin conexión.",
           "downloadURL": "https://raw.githubusercontent.com/migueelo14/pulso-demo/main/MiApp.ipa",
-          "size": 790430,
+          "size": 986173,
           "minOSVersion": "17.0"
         }
       ]

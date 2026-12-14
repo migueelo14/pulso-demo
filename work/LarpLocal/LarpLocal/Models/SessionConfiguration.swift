@@ -16,8 +16,15 @@ enum SessionCadence: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 enum SessionTarget: String, Codable, CaseIterable, Identifiable, Sendable {
+    // El rawValue se conserva por compatibilidad con sesiones guardadas.
     case current = "Plataforma elegida", mixed = "Shopify y Stripe"
     var id: Self { self }
+    var label: String {
+        switch self {
+        case .current: return "Plataforma elegida"
+        case .mixed: return "Todas las plataformas"
+        }
+    }
 }
 
 struct SessionConfiguration: Codable, Equatable, Sendable {
@@ -34,9 +41,18 @@ struct SessionConfiguration: Codable, Equatable, Sendable {
     var maximumSeconds = 30
     var shopifyTemplate: UUID? = nil
     var stripeTemplate: UUID? = nil
+    var revolutTemplate: UUID? = nil
+    var santanderTemplate: UUID? = nil
 
     func templateID(for platform: NotificationPlatform) -> UUID {
-        (platform == .shopify ? shopifyTemplate : stripeTemplate) ?? platform.defaultID
+        let selected: UUID?
+        switch platform {
+        case .shopify: selected = shopifyTemplate
+        case .stripe: selected = stripeTemplate
+        case .revolut: selected = revolutTemplate
+        case .santander: selected = santanderTemplate
+        }
+        return selected ?? platform.defaultID
     }
 }
 
@@ -62,7 +78,7 @@ struct SessionRecord: Codable, Identifiable, Equatable, Sendable {
     var phase: SessionPhase = .preparing
     let start: Date
     let end: Date
-    let entries: [PlannedNotification]
+    var entries: [PlannedNotification]
 
     var requestIDs: [String] { entries.map(\.id) }
 }

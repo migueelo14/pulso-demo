@@ -17,9 +17,13 @@ struct LocalState: Codable {
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        version = try container.decode(Int.self, forKey: .version)
-        templates = try container.decode([NotificationTemplate].self, forKey: .templates)
-        configuration = try container.decode(SessionConfiguration.self, forKey: .configuration)
+        // decodeIfPresent mantiene la lectura de estados guardados antes de que
+        // existieran estas claves: se recuperan con sus valores por defecto.
+        version = try container.decodeIfPresent(Int.self, forKey: .version) ?? LocalState.currentVersion
+        templates = try container.decodeIfPresent([NotificationTemplate].self, forKey: .templates)
+            ?? NotificationPlatform.allCases.map(NotificationTemplate.standard)
+        configuration = try container.decodeIfPresent(SessionConfiguration.self, forKey: .configuration)
+            ?? SessionConfiguration()
         session = try container.decodeIfPresent(SessionRecord.self, forKey: .session)
         history = try container.decodeIfPresent([NotificationHistoryEntry].self, forKey: .history) ?? []
     }
@@ -51,11 +55,18 @@ final class PersistenceManager {
         guard FileManager.default.fileExists(atPath: stateURL.path) else { return LocalState() }
         var state = try JSONDecoder().decode(LocalState.self, from: Data(contentsOf: stateURL))
         guard state.version == LocalState.currentVersion,
-              Set(state.templates.map(\.id)).count == state.templates.count,
-              NotificationPlatform.allCases.allSatisfy({ platform in
-                  state.templates.contains { $0.id == platform.defaultID && $0.platform == platform }
-              }) else {
+              Set(state.templates.map(\.id)).count == state.templates.count else {
             throw DemoError.invalid("Los datos locales tienen un formato desconocido.")
+        }
+        // Un estado anterior pudo guardarse sin Revolut o sin Santander. El
+        // bucle añade ambas plantillas base sin descartar las del usuario.
+        for platform in NotificationPlatform.allCases {
+            let hasWorkspace = state.templates.contains { $0.id == platform.defaultID && $0.platform == platform }
+            guard !hasWorkspace else { continue }
+            guard !state.templates.contains(where: { $0.id == platform.defaultID }) else {
+                throw DemoError.invalid("Los datos locales tienen un formato desconocido.")
+            }
+            state.templates.append(NotificationTemplate.standard(platform))
         }
         try state.templates.forEach { try $0.validate() }
         Self.migrateLegacyTexts(&state)
@@ -65,13 +76,23 @@ final class PersistenceManager {
     // Textos de la época en que el aviso se identificaba como demo: el pedido
     // era `DEMO-1042`, el subtítulo repetía la categoría y los títulos del
     // historial llevaban el prefijo `DEMO · `. Se reescriben para que lo
-    // guardado se lea como texto real.
+    // guardado se lea como texto real. También mapea los sonidos antiguos
+    // (.order/.payment) al tono por plataforma (.shopify/.stripe/.revolut/
+    // .santander); los importados, del sistema y silenciosos no se tocan.
     static func migrateLegacyTexts(_ state: inout LocalState) {
         let prefix = "DEMO · "
         for index in state.templates.indices {
             if state.templates[index].order == "DEMO-1042" { state.templates[index].order = "#1042" }
             if state.templates[index].subtitle == "Pedido de tienda" || state.templates[index].subtitle == "Pago de muestra" {
                 state.templates[index].subtitle = ""
+            }
+            switch state.templates[index].sound.kind {
+            case .order:
+                state.templates[index].sound.kind = .shopify
+            case .payment:
+                state.templates[index].sound.kind = SoundKind.platformKind(for: state.templates[index].platform)
+            default:
+                break
             }
         }
         for index in state.history.indices where state.history[index].title.hasPrefix(prefix) {

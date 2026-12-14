@@ -18,6 +18,21 @@ final class PulsoFlowTests: XCTestCase {
             predicate: NSPredicate(format: "label == %@", "Pago recibido"), object: previewTitle
         )
         XCTAssertEqual(XCTWaiter.wait(for: [payment], timeout: 8), .completed, "Vista previa de Stripe")
+        app.buttons["Revolut"].tap()
+        let money = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "Dinero recibido"), object: previewTitle
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [money], timeout: 8), .completed, "Vista previa de Revolut")
+        XCTAssertTrue(app.staticTexts["Transferencia recibida"].firstMatch.exists)
+        XCTAssertEqual(app.staticTexts["previewPlatform"].label, "Revolut")
+        app.buttons["Santander"].tap()
+        let santander = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "Santander"), object: app.staticTexts["previewPlatform"]
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [santander], timeout: 8), .completed, "Vista previa de Santander")
+        XCTAssertEqual(previewTitle.label, "Dinero recibido")
+        XCTAssertTrue(app.staticTexts["Transferencia recibida"].firstMatch.exists)
+        XCTAssertEqual(app.staticTexts["previewPlatform"].label, "Santander")
         app.buttons["Expandida"].tap()
         XCTAssertTrue(app.staticTexts["previewAmount"].exists)
         app.tabBars.buttons["Historial"].tap()

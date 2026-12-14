@@ -18,14 +18,23 @@ const jobs = [
     background: '#635bff',
     targets: ['work/pulso-expo/assets/StripeLogo.png', 'work/LarpLocal/LarpLocal/Resources/StripeLogo.png'],
   },
+  {
+    source: path.join(__dirname, 'revolut.svg'),
+    background: '#f4f5f7',
+    padding: 56,
+    targets: ['work/pulso-expo/assets/RevolutLogo.png', 'work/LarpLocal/LarpLocal/Resources/RevolutLogo.png'],
+  },
+
 ];
 
 (async () => {
   for (const job of jobs) {
-    const tile = await sharp(job.source)
-      .resize(512, 512, { fit: 'contain', background: job.background })
-      .png()
-      .toBuffer();
+    const size = 512 - 2 * (job.padding ?? 0);
+    const image = sharp(job.source)
+      .resize(size, size, { fit: 'contain', background: job.background });
+    const tile = job.padding
+      ? await image.extend({ top: job.padding, bottom: job.padding, left: job.padding, right: job.padding, background: job.background }).png().toBuffer()
+      : await image.png().toBuffer();
     for (const target of job.targets) {
       const destination = path.join(root, target);
       await sharp(tile).toFile(destination);

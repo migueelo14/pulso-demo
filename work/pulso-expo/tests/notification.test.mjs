@@ -50,8 +50,48 @@ test('Stripe: compone importe y concepto, sin orden de tienda', () => {
   assert.ok(!result.body.includes('#9999'));
 });
 
+test('Revolut: compone importe y concepto, sin orden de tienda', () => {
+  const result = notification('Revolut', {
+    ...defaults('Revolut'),
+    amount: '89,00',
+    concept: 'Transferencia recibida',
+    order: '#9999',
+  });
+
+  assert.equal(result.title, 'Dinero recibido');
+  assert.equal(result.subtitle, 'Transferencia recibida');
+  assert.equal(result.amount, '89,00\u00a0€');
+  assert.equal(result.summary, '89,00\u00a0€, Transferencia recibida');
+  assert.equal(result.details, 'Transferencia recibida');
+  assert.equal(result.body, '89,00\u00a0€\nTransferencia recibida');
+  assert.ok(!result.title.includes('#9999'));
+  assert.ok(!result.summary.includes('#9999'));
+  assert.ok(!result.details.includes('#9999'));
+  assert.ok(!result.body.includes('#9999'));
+});
+
+test('Santander: compone importe y concepto, sin orden de tienda', () => {
+  const result = notification('Santander', {
+    ...defaults('Santander'),
+    amount: '89,00',
+    concept: 'Transferencia recibida',
+    order: '#9999',
+  });
+
+  assert.equal(result.title, 'Dinero recibido');
+  assert.equal(result.subtitle, 'Transferencia recibida');
+  assert.equal(result.amount, '89,00\u00a0€');
+  assert.equal(result.summary, '89,00\u00a0€, Transferencia recibida');
+  assert.equal(result.details, 'Transferencia recibida');
+  assert.equal(result.body, '89,00\u00a0€\nTransferencia recibida');
+  assert.ok(!result.title.includes('#9999'));
+  assert.ok(!result.summary.includes('#9999'));
+  assert.ok(!result.details.includes('#9999'));
+  assert.ok(!result.body.includes('#9999'));
+});
+
 test('name siempre es la plataforma, haya o no datos extra', () => {
-  for (const platform of ['Shopify', 'Stripe']) {
+  for (const platform of ['Shopify', 'Stripe', 'Revolut', 'Santander']) {
     const result = notification(platform, { ...defaults(platform), subtitle: 'Extra' });
     assert.equal(result.name, platform);
   }
@@ -61,6 +101,8 @@ test('defaults: #1042 y favorite:false ignorado; title vacío cae al de la plata
   assert.equal(defaults('Shopify').order, '#1042');
   assert.equal(defaults('Shopify').favorite, false);
   assert.equal(defaults('Stripe').favorite, false);
+  assert.equal(defaults('Revolut').favorite, false);
+  assert.equal(defaults('Santander').favorite, false);
   assert.equal(typeof defaults('Shopify').favorite, 'boolean');
 
   const result = notification('Shopify', {
@@ -85,6 +127,30 @@ test('defaults: #1042 y favorite:false ignorado; title vacío cae al de la plata
   assert.equal(custom.subtitle, 'Detalle manual');
   assert.equal(custom.details, '');
   assert.deepEqual(custom.body.split('\n'), [custom.amount]);
+
+  const revolut = notification('Revolut', {
+    ...defaults('Revolut'),
+    title: '  Ingreso en cuenta  ',
+    concept: '  Nómina  ',
+    subtitle: 'Detalle manual',
+    body: 'Gracias',
+  });
+  assert.equal(revolut.title, 'Ingreso en cuenta');
+  assert.equal(revolut.subtitle, 'Nómina');
+  assert.equal(revolut.details, 'Nómina');
+  assert.deepEqual(revolut.body.split('\n'), [revolut.amount, 'Nómina', 'Gracias']);
+
+  const santander = notification('Santander', {
+    ...defaults('Santander'),
+    title: '  Ingreso en cuenta  ',
+    concept: '  Nómina  ',
+    subtitle: 'Detalle manual',
+    body: 'Gracias',
+  });
+  assert.equal(santander.title, 'Ingreso en cuenta');
+  assert.equal(santander.subtitle, 'Nómina');
+  assert.equal(santander.details, 'Nómina');
+  assert.deepEqual(santander.body.split('\n'), [santander.amount, 'Nómina', 'Gracias']);
 });
 
 test('Shopify: details recorta y filtra piezas vacías', () => {

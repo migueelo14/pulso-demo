@@ -9,7 +9,7 @@ async function main() {
   const bundled = JSON.parse(await fs.readFile(path.join(project, 'node_modules/expo/bundledNativeModules.json'), 'utf8'));
   async function buildFiles() {
     let app = await fs.readFile(path.join(project, 'App.js'), 'utf8');
-    for (const filename of ['Pedido.png', 'Pago.png', 'PulsoMark.png', 'ShopifyLogo.png', 'StripeLogo.png']) {
+    for (const filename of ['Pedido.png', 'Pago.png', 'PulsoMark.png', 'ShopifyLogo.png', 'StripeLogo.png', 'RevolutLogo.png', 'SantanderLogo.png']) {
       const bytes = await fs.readFile(path.join(project, 'assets', filename));
       app = app.replace(`require('./assets/${filename}')`, JSON.stringify({
         uri: `data:image/png;base64,${bytes.toString('base64')}`,
@@ -66,11 +66,12 @@ async function main() {
     if (clients.length) console.log('Connected clients:', clients.map(client =>
       [client.platform, client.status, client.error?.message?.slice(0, 1100)]));
   });
-  // Hot reload (bounded): only App.js, pulso.js and the five PNG assets.
+  // Hot reload (bounded): only App.js, pulso.js and the seven PNG assets.
   const watchedFiles = new Set([
     'App.js', 'pulso.js',
     'assets/Pedido.png', 'assets/Pago.png', 'assets/PulsoMark.png',
-    'assets/ShopifyLogo.png', 'assets/StripeLogo.png',
+    'assets/ShopifyLogo.png', 'assets/StripeLogo.png', 'assets/RevolutLogo.png',
+    'assets/SantanderLogo.png',
   ]);
   let reloadTimer = null;
   let reloading = false;

@@ -77,7 +77,8 @@ def verify(path):
         require(not any("/PlugIns/" in name or "/Frameworks/" in name or "/_CodeSignature/" in name
                         or name.endswith("/embedded.mobileprovision") for name in names),
                 "Found app extensions, embedded frameworks or a provisioning/signing profile.")
-        required = ["Assets.car", "Pedido.png", "Pago.png", "pedido.wav", "pago.wav"]
+        required = ["Assets.car", "Pedido.png", "Pago.png", "pedido.wav", "pago.wav",
+                    "shopify.wav", "stripe.wav", "revolut.wav", "santander.wav"]
         require(all(root + filename in names for filename in required), "Missing bundled artwork or audio.")
         verify_binary(archive.read(root + info["CFBundleExecutable"]), info["MinimumOSVersion"])
         print(f"Verified {info['CFBundleIdentifier']}: iPhoneOS, ARM64, iOS 17.0, unsigned payload.")

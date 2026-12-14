@@ -206,7 +206,7 @@ describe("planSession · 'Aviso único'", () => {
       planSession(
         cfg({
           kind: 'Aviso único', delay: '42', count: '60', minutes: '720',
-          group: 'Ambas', cadence: 'Aleatorio', minGap: '10', maxGap: '20',
+          group: 'Todas', cadence: 'Aleatorio', minGap: '10', maxGap: '20',
         }),
         'Stripe',
         boom,
@@ -220,35 +220,66 @@ describe("planSession · 'Aviso único'", () => {
   });
 });
 
-describe("planSession · grupo 'Ambas'", () => {
-  test("'Ambas' alterna Shopify/Stripe empezando por Shopify, sea cual sea la plataforma actual", () => {
+describe("planSession · grupo 'Todas' (antes 'Ambas')", () => {
+  test("'Todas' alterna Shopify/Stripe/Revolut/Santander empezando por Shopify, sea cual sea la plataforma actual", () => {
     const plan = planSession(
-      cfg({ group: 'Ambas', delay: '5', gap: '10', count: '5', minutes: '5' }),
-      'Stripe',
+      cfg({ group: 'Todas', delay: '5', gap: '10', count: '5', minutes: '5' }),
+      'Revolut',
       () => 0,
     );
     assert.deepEqual(
       plan.map((p) => p.platform),
-      ['Shopify', 'Stripe', 'Shopify', 'Stripe', 'Shopify'],
+      ['Shopify', 'Stripe', 'Revolut', 'Santander', 'Shopify'],
     );
     assert.deepEqual(delays(plan), [5, 15, 25, 35, 45]);
-    // Con un solo aviso, 'Ambas' también empieza por Shopify.
+    // Con un solo aviso, 'Todas' también empieza por Shopify.
     assert.deepEqual(
-      planSession(cfg({ group: 'Ambas', delay: '5', count: '1' }), 'Stripe', () => 0),
+      planSession(cfg({ group: 'Todas', delay: '5', count: '1' }), 'Stripe', () => 0),
+      [{ delay: 5, platform: 'Shopify' }],
+    );
+    assert.deepEqual(
+      planSession(cfg({ group: 'Todas', delay: '5', count: '1' }), 'Santander', () => 0),
       [{ delay: 5, platform: 'Shopify' }],
     );
   });
 
-  test("'Actual' (cualquier grupo distinto de 'Ambas') repite la plataforma actual", () => {
+  test("'Todas' rota por las cuatro plataformas aunque la actual sea Santander", () => {
     const plan = planSession(
-      cfg({ group: 'Actual', delay: '5', gap: '10', count: '4', minutes: '5' }),
+      cfg({ group: 'Todas', delay: '5', gap: '10', count: '8', minutes: '5' }),
+      'Santander',
+      () => 0,
+    );
+    assert.deepEqual(
+      plan.map((p) => p.platform),
+      ['Shopify', 'Stripe', 'Revolut', 'Santander', 'Shopify', 'Stripe', 'Revolut', 'Santander'],
+    );
+    assert.deepEqual(delays(plan), [5, 15, 25, 35, 45, 55, 65, 75]);
+  });
+
+  test("'Ambas' sigue funcionando como alias de 'Todas' con las cuatro plataformas", () => {
+    const plan = planSession(
+      cfg({ group: 'Ambas', delay: '5', gap: '10', count: '4', minutes: '5' }),
       'Stripe',
       () => 0,
     );
     assert.deepEqual(
       plan.map((p) => p.platform),
-      ['Stripe', 'Stripe', 'Stripe', 'Stripe'],
+      ['Shopify', 'Stripe', 'Revolut', 'Santander'],
     );
+  });
+
+  test("'Actual' (cualquier otro grupo) repite la plataforma actual", () => {
+    for (const current of ['Shopify', 'Stripe', 'Revolut', 'Santander']) {
+      const plan = planSession(
+        cfg({ group: 'Actual', delay: '5', gap: '10', count: '4', minutes: '5' }),
+        current,
+        () => 0,
+      );
+      assert.deepEqual(
+        plan.map((p) => p.platform),
+        Array(4).fill(current),
+      );
+    }
   });
 });
 

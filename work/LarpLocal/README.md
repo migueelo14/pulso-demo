@@ -1,6 +1,6 @@
 # Pulso Demo
 
-Pulso Demo crea avisos locales para iPhone que se leen como avisos reales de **Shopify** (pedidos) y **Stripe** (pagos): número de pedido, tienda, artículos e importe. La identidad de demostración vive en la app —el nombre que muestra iOS como emisor es **Pulso Demo**—, no en el contenido de los avisos.
+Pulso Demo crea avisos locales para iPhone que se leen como avisos reales de **Shopify** (pedidos), **Stripe** (pagos), **Revolut** (dinero recibido) y **Santander** (dinero recibido). El pedido de Shopify lleva su número en el título y la tienda y los artículos en el subtítulo. Stripe, Revolut y Santander usan el título sin número de pedido y el concepto como subtítulo —`Transferencia recibida` por defecto en Revolut y Santander—; el cuerpo muestra importe, concepto y descripción. La identidad de demostración vive en la app —el nombre que muestra iOS como emisor es **Pulso Demo**—, no en el contenido de los avisos. Cada plataforma usa por defecto su propio tono: Shopify → `shopify.wav`, Stripe → `stripe.wav`, Revolut → `revolut.wav` y Santander → `santander.wav` (`pedido.wav`/`pago.wav` se conservan para los sonidos antiguos).
 
 ## Instalar en iPhone desde Windows
 
@@ -8,12 +8,12 @@ El proyecto está preparado para que GitHub Actions genere `PulsoDemo-unsigned.i
 
 ## Uso
 
-- **Inicio.** Elige Shopify o Stripe. La vista previa muestra el banner, la pantalla de bloqueo o el aviso expandido sobre fondo claro u oscuro. Edita el título e importe en Edición rápida y usa **Enviar prueba** para enviar una solicitud real a iOS.
-- **Programar.** Configura un aviso único o una sesión. El aviso único admite cuenta atrás o fecha y hora. La sesión puede alternar Shopify y Stripe con intervalo fijo o aleatorio. La pantalla activa muestra las horas previstas y permite cancelar los pendientes.
-- **Editor avanzado.** Ajusta el contenido, la moneda, el importe, la imagen adjunta y el sonido. El adjunto por defecto es el logo de la plataforma; una foto o PNG/JPEG importado se puede recortar y guardar en tres resoluciones. Un importe aleatorio se muestra en la vista previa con un valor del centro del rango. Cada solicitud usa su propio valor.
-- **Plantillas.** Crea, edita y busca plantillas. Mantén pulsada una fila para duplicarla, marcarla como favorita o exportarla en JSON con sus archivos adjuntos. Las dos plantillas base se restauran desde el editor.
+- **Inicio.** Elige Shopify, Stripe, Revolut o Santander. La vista previa muestra el banner, la pantalla de bloqueo o el aviso expandido sobre fondo claro u oscuro. Edita el título e importe en Edición rápida y usa **Enviar prueba** para enviar una solicitud real a iOS.
+- **Programar.** Configura un aviso único o una sesión. El aviso único admite cuenta atrás o fecha y hora. La sesión puede alternar las cuatro plataformas con intervalo fijo o aleatorio. La pantalla activa muestra las horas previstas y permite cancelar los pendientes.
+- **Editor avanzado.** Ajusta el contenido, la moneda, el importe, la imagen adjunta y el sonido. El adjunto por defecto es el logo de la plataforma (`ShopifyLogo`, `StripeLogo`, `RevolutLogo` o `SantanderLogo`); una foto o PNG/JPEG importado se puede recortar y guardar en tres resoluciones. Un importe aleatorio se muestra en la vista previa con un valor del centro del rango. Cada solicitud usa su propio valor. En Shopify, **Pedido incremental** («Suma 1 al pedido en cada aviso») avanza el número al enviar la prueba o programar una sesión: el primer aviso usa el pedido actual, los siguientes son consecutivos y la plantilla guarda el último. La vista previa nunca incrementa; las demás plataformas no tienen esta opción.
+- **Plantillas.** Crea, edita y busca plantillas. Mantén pulsada una fila para duplicarla, marcarla como favorita o exportarla en JSON con sus archivos adjuntos. Las cuatro plantillas base se restauran desde el editor.
 - **Historial.** Registra solicitudes y horas previstas. Indica si iOS aún conserva una solicitud pendiente o si el aviso se encontró en el Centro de notificaciones. Una hora vencida por sí sola deja la entrega sin verificar.
-- **Ajustes.** Cambia la apariencia, habilita avisos, prueba sonidos, importa o exporta las plantillas y restablece los datos.
+- **Ajustes.** Cambia la apariencia, habilita avisos, prueba sonidos (incluidos los tonos por plataforma: Shopify, Stripe, Revolut y Santander), importa o exporta las plantillas y restablece los datos.
 
 ## Proyecto
 

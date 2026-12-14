@@ -76,7 +76,7 @@ Checklist paso a paso para probar Pulso en un iPhone real abriendo el proyecto c
 2. Desliza desde la parte superior de la pantalla para abrir el **centro de notificaciones** y localiza la notificación de prueba.
 3. Pulsa la notificación y comprueba que te lleva de vuelta a Expo Go/Pulso. Si hay foto adjunta, expándela (mantén pulsada o desliza) para verla.
 
-**Debes ver:** banner visible (con el iPhone desbloqueado) o notificación presente en el centro de notificaciones (con el iPhone bloqueado), con título y texto correctos —el texto exacto esperado («Nuevo pedido #1042», tienda y remitente) se comprueba en el paso 12—, llegando en un tiempo razonable (apunta el retraso en segundos si es perceptible).
+**Debes ver:** banner visible (con el iPhone desbloqueado) o notificación presente en el centro de notificaciones (con el iPhone bloqueado), con título y texto correctos —los textos exactos esperados de Shopify, Stripe, Revolut y Santander se comprueban en el paso 12—, llegando en un tiempo razonable (apunta el retraso en segundos si es perceptible).
 
 **Si falla, anota:** no llega, llega tarde (cuántos segundos), llega sin título o sin texto, solo aparece con la app abierta en primer plano, y capturas del centro de notificaciones con la hora.
 
@@ -115,6 +115,8 @@ Checklist paso a paso para probar Pulso en un iPhone real abriendo el proyecto c
 
 **Debes ver:** comportamiento coherente con el ajuste: sin sonido (si el sonido está desactivado) pero con la notificación visible en el centro de notificaciones.
 
+> **Sonido por plataforma:** cada plataforma tiene su tono (Shopify, su cha-ching oficial; Santander, su campanita oficial; Stripe y Revolut no tienen sonido propio y usan el predeterminado del teléfono: «Rebound» en iOS y «Argon» en Android). En Expo Go, por limitación de Expo Go, sonará el predeterminado de iOS y no el tono propio de cada plataforma: no lo anotes como fallo en esta prueba. El tono de cada plataforma se oirá en un build propio. Si el interruptor **Sonido del aviso** está apagado en el editor, no debe sonar nada en ningún caso.
+
 **Si falla, anota:** qué ajuste tocaste (app o volumen del sistema), si suena igualmente, si no llega el banner pero sí queda en el centro, o si no llega nada, con captura del ajuste cambiado.
 
 ### 9. [ ] Probar en modo silencio / Concentración
@@ -123,7 +125,7 @@ Checklist paso a paso para probar Pulso en un iPhone real abriendo el proyecto c
 
 1. Activa el interruptor de silencio lateral del iPhone (en los modelos que lo tienen) y/o un modo de Concentración (p. ej. «No molestar») desde el Centro de control, durante unos minutos.
 2. Pulsa **Enviar prueba** en Pulso.
-3. Revisa el banner, el centro de notificaciones y, al desactivar Concentración, si aparece entonces un resumen o la notificación retenida. Si queda registrada, el título debe seguir siendo «Nuevo pedido #1042» (ver paso 12).
+3. Revisa el banner, el centro de notificaciones y, al desactivar Concentración, si aparece entonces un resumen o la notificación retenida. Si queda registrada, el título debe seguir siendo el de la plataforma elegida (p. ej. «Nuevo pedido #1042» en Shopify o «Dinero recibido» en Revolut y Santander; ver paso 12).
 4. Desactiva el modo silencio/Concentración al terminar y comprueba que el iPhone vuelve a su estado normal antes de seguir.
 
 **Debes ver:** anotado el comportamiento real de iOS: es normal que Concentración suprima el banner y el sonido en el momento, pero la notificación debe quedar registrada en el centro de notificaciones o entregada al salir del modo. Que iOS la suprima en silencio **no** es por sí solo un fallo de Pulso; sí lo es que no quede ningún registro.
@@ -156,24 +158,27 @@ Checklist paso a paso para probar Pulso en un iPhone real abriendo el proyecto c
 
 **Si falla, anota:** exactamente qué se ha perdido (sesión, foto, ajuste, plantilla o entrada del historial), qué se conserva, si Expo Go pierde el proyecto reciente, si vuelve a pedir permisos, y capturas de antes/después del reinicio con la hora de cierre y reapertura.
 
-### 12. [ ] Título «Nuevo pedido #1042» (Shopify) y «Pago recibido» (Stripe), subtítulo real y remitente de la plataforma en la vista previa
+### 12. [ ] Título «Nuevo pedido #1042» (Shopify), «Pago recibido» (Stripe) y «Dinero recibido» (Revolut y Santander), subtítulo real y remitente de la plataforma en la vista previa
 
-El aviso se lee como real: el pedido de Shopify lleva su número en el título y el subtítulo manda la tienda (o el concepto de Stripe). El remitente de la vista previa y el mosaico de la tarjeta son los de la plataforma (Shopify/Stripe); «Pulso Demo» queda como identidad de la app, no como firma del aviso.
+El aviso se lee como real: el pedido de Shopify lleva su número en el título y el subtítulo manda la tienda; Stripe, Revolut y Santander no añaden pedido y el subtítulo es el concepto (por defecto, `Transferencia recibida` en Revolut y Santander). El remitente de la vista previa y el mosaico de la tarjeta son los de la plataforma (Shopify/Stripe/Revolut/Santander); «Pulso Demo» queda como identidad de la app, no como firma del aviso.
 
 **Haz esto:**
 
 1. En Pulso, pestaña **Inicio**, pon el selector **Plataforma** en **Shopify**.
 2. Si en pasos anteriores cambiaste el título o el pedido, abre la plantilla en **Editor avanzado** y déjala con los valores de esta prueba: **Detalle del aviso** = `Nuevo pedido` y **Pedido** = `#1042`. Anota antes cualquier valor distinto que vieras.
-3. Sin enviar nada todavía, mira la **Vista previa** en sus tres formatos (selector **Formato**: Banner, Bloqueo y Expandida). Fíjate en la línea superior de la tarjeta de la notificación, junto a la hora («ahora»): ese es el remitente y debe decir la plataforma (**Shopify** o **Stripe**), con el logo de esa plataforma a su izquierda. Comprueba también el mosaico de la izquierda: debe ser el logo de Shopify (o la foto que hayas asignado en el paso 10).
+3. Sin enviar nada todavía, mira la **Vista previa** en sus tres formatos (selector **Formato**: Banner, Bloqueo y Expandida). Fíjate en la línea superior de la tarjeta de la notificación, junto a la hora («ahora»): ese es el remitente y debe decir la plataforma (**Shopify**, **Stripe**, **Revolut** o **Santander**), con el logo de esa plataforma a su izquierda. Comprueba también el mosaico de la izquierda: debe ser el logo de la plataforma elegida (o la foto que hayas asignado en el paso 10).
 4. Pulsa **Enviar prueba** (paso 4) y, cuando llegue, expande la notificación de verdad en el banner o en el centro de notificaciones (mantén pulsada o desliza). Lee el **título**, el **subtítulo** y el **cuerpo completo**.
 5. Repite la lectura en la vista previa en formato **Expandida**, donde el cuerpo también se ve completo.
 6. Pon **Plataforma** en **Stripe** y repite la lectura de la vista previa: el título debe ser «Pago recibido» y el subtítulo el concepto (`Servicio profesional`).
+7. Pon **Plataforma** en **Revolut** y repite la lectura: el título debe ser «Dinero recibido» y el subtítulo «Transferencia recibida». Comprueba que el mosaico es el logo de Revolut y que el título y el concepto siguen siendo editables en **Editor avanzado** (**Detalle del aviso** y **Concepto**).
+8. Pon **Plataforma** en **Santander** y repite la lectura: el título debe ser «Dinero recibido» y el subtítulo «Transferencia recibida», sin número de pedido. Comprueba que el mosaico y el adjunto son el logo de Santander y que el título y el concepto siguen siendo editables en **Editor avanzado** (**Detalle del aviso** y **Concepto**).
 
 **Debes ver:**
 
-- **Remitente en la vista previa: la plataforma** («Shopify» o «Stripe»), con su logo, en Banner, Bloqueo y Expandida. No debe salir «Pulso Demo» ni la etiqueta «Demo» antigua.
+- **Remitente en la vista previa: la plataforma** («Shopify», «Stripe», «Revolut» o «Santander»), con su logo, en Banner, Bloqueo y Expandida. No debe salir «Pulso Demo» ni la etiqueta «Demo» antigua.
 - **Título del aviso de Shopify: «Nuevo pedido #1042»** (Detalle del aviso + el pedido). Si el detalle fuera otro, el título debe ser `<ese detalle> #1042`. Nada de prefijo `DEMO · ` ni textos antiguos como «Prueba · …».
-- **Subtítulo: «Tienda Aurora · 2 artículos»** (tienda · artículos); en Stripe, el concepto (`Servicio profesional`).
+- **Subtítulo: «Tienda Aurora · 2 artículos»** (tienda · artículos); en Stripe, el concepto (`Servicio profesional`); en Revolut y Santander, «Transferencia recibida» (o el concepto que hayas editado).
+- **Título de Revolut y Santander: «Dinero recibido»**, sin número de pedido ni `DEMO · `; el **Detalle del aviso** y el **Concepto** se pueden cambiar en el editor y la vista previa refleja el cambio.
 - **En Shopify, el pedido «#1042»** aparece en el cuerpo completo del aviso, dentro de la línea de detalles: primero el importe, después «Tienda Aurora · #1042 · 2 artículos» y, si hay descripción, esa descripción debajo. Compruébalo en la notificación expandida y en la vista previa Expandida.
 - No exijas ni el título completo ni `#1042` en la línea compacta del formato Banner (importe, artículos y tienda): el resumen corto puede no mostrarlos. Verifícalos expandidos.
 - En el banner real de iOS, la app emisora aparecerá como **Expo Go** (porque Pulso se está probando dentro de Expo Go) o como **Pulso Demo** en un build propio: eso no es un fallo. El remitente de la **vista previa de Pulso** sí es la plataforma; anota igualmente qué nombre muestra el sistema.
@@ -259,6 +264,22 @@ Esta prueba es aparte de Expo Go: en el navegador no llegan notificaciones del s
 
 **Si falla, anota:** exactamente qué plantilla o entrada del historial falta, sobra o cambió (nombre, marca de favorita, estado), comparando tus capturas de antes y después, junto con la hora de cierre y reapertura.
 
+### 19. [ ] Pedido incremental (solo Shopify)
+
+Opción nueva del **Editor avanzado**: interruptor **Pedido incremental**, con la ayuda «Suma 1 al pedido en cada aviso». Solo se muestra cuando la plataforma es **Shopify**; en Stripe, Revolut y Santander no aparece ni cambia nada.
+
+**Haz esto:**
+
+1. En **Inicio**, pon **Plataforma** en **Shopify**, abre **Editor avanzado**, deja **Pedido** = `#1042` y activa **Pedido incremental**. Comprueba que la **Vista previa** sigue diciendo «Nuevo pedido #1042» (no incrementa).
+2. Programa una sesión corta de varios avisos (por ejemplo, 3 avisos del mismo Shopify) y pulsa **Empezar sesión**.
+3. Mira los títulos en **Historial** y en las notificaciones: deben ser «Nuevo pedido #1042», «Nuevo pedido #1043» y «Nuevo pedido #1044», en ese orden cronológico.
+4. Vuelve al **Editor avanzado**: el campo **Pedido** debe mostrar `#1045` (el último usado más uno) y el interruptor debe seguir activo; la vista previa muestra `#1045`.
+5. Repite una prueba corta: el siguiente aviso debe salir con `#1045`.
+
+**Debes ver:** la vista previa nunca incrementa; el incremento ocurre solo al enviar o programar; el pedido guardado continúa tras la tanda correcta; si la programación falla, el pedido guardado no avanza; el interruptor se conserva al salir y volver al editor y al reiniciar la app.
+
+**Si falla, anota:** títulos y pedidos vistos en cada aviso y en el historial, pedido que muestra el editor antes y después, si aparece el interruptor en otras plataformas y una captura del editor y del historial.
+
 ## Qué anotar cuando algo falla (plantilla rápida)
 
 Copia una fila por cada fallo, en el momento en que ocurre:
@@ -278,14 +299,15 @@ La prueba se considera **aprobada** solo si se cumple todo lo siguiente:
 - [ ] «Enviar prueba» (paso 4) muestra confirmación en la app, sin crash ni pantalla roja de error.
 - [ ] La notificación de prueba llega y es visible en el banner o en el centro de notificaciones (paso 5), con título y texto correctos y sin retraso anómalo.
 - [ ] La sesión corta se programa y notifica a su hora (paso 6) y, al cancelarla, no llega ninguna notificación (paso 7).
-- [ ] Con el sonido en off (paso 8) y en modo silencio/Concentración (paso 9) el comportamiento queda documentado, la app no falla y la notificación queda registrada en el centro de notificaciones o se entrega al salir de Concentración.
+- [ ] Con el sonido en off (paso 8) y en modo silencio/Concentración (paso 9) el comportamiento queda documentado, la app no falla y la notificación queda registrada en el centro de notificaciones o se entrega al salir de Concentración. En Expo Go se acepta el sonido predeterminado de iOS en lugar del tono de cada plataforma, por limitación de Expo Go.
 - [ ] La foto personalizada (paso 10) se selecciona con el permiso de Fotos correcto, se guarda y se muestra en la app y en la notificación expandida.
 - [ ] Tras reiniciar la app (paso 11) la persistencia es correcta: no se pierden sesiones, foto ni ajustes, y «Enviar prueba» sigue funcionando sin reintroducir permisos.
-- [ ] En Shopify (paso 12) el título del aviso es «Nuevo pedido #1042», el subtítulo es «Tienda Aurora · 2 artículos», el cuerpo expandido muestra el pedido «#1042» dentro de la línea de detalles, y el remitente de la vista previa es la plataforma (Shopify o Stripe) en Banner, Bloqueo y Expandida; en Stripe el título es «Pago recibido» y el subtítulo el concepto.
+- [ ] En Shopify (paso 12) el título del aviso es «Nuevo pedido #1042», el subtítulo es «Tienda Aurora · 2 artículos», el cuerpo expandido muestra el pedido «#1042» dentro de la línea de detalles, y el remitente de la vista previa es la plataforma (Shopify, Stripe, Revolut o Santander) en Banner, Bloqueo y Expandida; en Stripe el título es «Pago recibido» y el subtítulo el concepto; en Revolut y Santander el título es «Dinero recibido» (sin pedido) y el subtítulo «Transferencia recibida», con título y concepto editables.
 - [ ] Plantillas (pasos 13 a 15): «Buscar plantillas» filtra al momento y se recupera al borrar el texto, una plantilla puede marcarse como favorita y conserva la marca, duplicar crea una copia independiente, editar la copia no altera la original, y borrar pide confirmación (Cancelar conserva; Eliminar quita solo esa copia).
 - [ ] Historial (paso 16): «Actualizar» reconcilia los estados con el sistema sin duplicar entradas, y «Limpiar» retira las entradas pasadas/entregadas conservando los avisos aún programados (con el botón deshabilitado si el historial está vacío).
 - [ ] En web (paso 17), «Enviar prueba» muestra a su hora el banner de simulación dentro de Pulso (sin exigir notificación del sistema), con la hora registrada.
 - [ ] Tras el reinicio final (paso 18) se conservan las plantillas (con la favorita marcada y la copia borrada ausente) y el historial tal como se dejó tras el paso 16, sin que lo limpiado reaparezca.
+- [ ] Pedido incremental (paso 19, Shopify): la vista previa no incrementa, los avisos se numeran `#1042`, `#1043`, … en orden cronológico, se guarda el pedido siguiente solo si la tanda termina bien y el interruptor solo aparece en Shopify.
 
 - **Aprobado con observaciones:** todo lo anterior se cumple, pero has anotado incidencias menores no bloqueantes (p. ej. retraso leve, comportamiento de iOS en Concentración, foto visible solo al expandir). Enuméralas en la plantilla de fallos.
 - **No aprobado:** falla cualquiera de los pasos 1 a 7 u 11 a 18, la app se cierra en mitad de la prueba, o se pierde información guardada al reiniciar. Indica el paso exacto y la captura correspondiente.

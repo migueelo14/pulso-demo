@@ -29,7 +29,7 @@
         {
           "mode": "production",
           "color": "#553b9e",
-          "sounds": ["./assets/sounds/pedido.wav", "./assets/sounds/pago.wav"]
+          "sounds": ["./assets/sounds/pedido.wav", "./assets/sounds/pago.wav", "./assets/sounds/shopify.wav", "./assets/sounds/stripe.wav", "./assets/sounds/revolut.wav", "./assets/sounds/santander.wav"]
         }
       ],
       [

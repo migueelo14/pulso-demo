@@ -7,8 +7,8 @@
 
 ## 2) Fuente de verdad y contrato DEMO
 
-- `PRODUCT.md` manda en producto: en el iPhone se preparan y programan avisos **de demostración** de pedido y pago; el caso principal es editar, comprobar y ensayar una secuencia **sin conexión**, con vista previa junto a las acciones de prueba y programación, SF Pro y modo oscuro inicial. La identidad es propia de Pulso; Shopify y Stripe solo identifican las categorías de contenido.
-- El contrato DEMO ejecutable de la vía Expo está en `pulso.js` y lo fijan los tests: plataformas `Shopify`/`Stripe`, títulos sin prefijo `DEMO ·` (Shopify: `<detalle> <pedido>`, p. ej. `Nuevo pedido #1042`; Stripe: `Pago recibido`), subtítulo con tienda y artículos (en Stripe, el concepto) y pedido con orden `#1042` (antes `DEMO-1042`, migrado al cargar). `outputs/INSTALAR.md` manda para la vía nativa (GitHub Actions → IPA → Sideloadly).
+- `PRODUCT.md` manda en producto: en el iPhone se preparan y programan avisos **de demostración** de pedido (Shopify), pago (Stripe) y dinero recibido (Revolut y Santander); el caso principal es editar, comprobar y ensayar una secuencia **sin conexión**, con vista previa junto a las acciones de prueba y programación, SF Pro y modo oscuro inicial. La identidad es propia de Pulso; Shopify, Stripe, Revolut y Santander solo identifican las categorías de contenido.
+- El contrato DEMO ejecutable de la vía Expo está en `pulso.js` y lo fijan los tests: plataformas `Shopify`/`Stripe`/`Revolut`/`Santander`, títulos sin prefijo `DEMO ·` (Shopify: `<detalle> <pedido>`, p. ej. `Nuevo pedido #1042`; Stripe: `Pago recibido`; Revolut y Santander: `Dinero recibido`), subtítulo con tienda y artículos (en Stripe/Revolut/Santander, el concepto) y pedido con orden `#1042` (antes `DEMO-1042`, migrado al cargar). Revolut y Santander son editables como las demás. `outputs/INSTALAR.md` manda para la vía nativa (GitHub Actions → IPA → Sideloadly). El editor avanzado ofrece «Pedido incremental» en Shopify: avisos consecutivos y pedido final guardado.
 
 ## 3) Hecho en la vía Expo
 

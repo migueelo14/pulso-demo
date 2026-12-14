@@ -32,15 +32,9 @@ struct NotificationEditorView: View {
             Section("Contenido") {
                 TextField("Nombre de la plantilla", text: $draft.name)
                 TextField("Título", text: $draft.title).accessibilityIdentifier("editorTitle")
-                TextField("Subtítulo", text: $draft.subtitle)
+                TextField(draft.platform == .shopify ? "Subtítulo" : "Información adicional", text: $draft.subtitle)
                 TextField("Descripción", text: $draft.body, axis: .vertical).lineLimit(2...5)
-                if draft.platform == .shopify {
-                    TextField("Tienda", text: $draft.store)
-                    TextField("Pedido", text: $draft.order)
-                    IntegerField(label: "Artículos", value: $draft.itemCount)
-                } else {
-                    TextField("Concepto", text: $draft.concept)
-                }
+                platformFields
             }
             Section("Importe y moneda") { MoneyFields(amount: $draft.amount) }
             Section("Imagen adjunta") { imageFields }
@@ -122,6 +116,24 @@ struct NotificationEditorView: View {
             for asset in newImages where !saved || draft.imageAsset != asset {
                 model.images.remove(asset)
             }
+        }
+    }
+
+    // El pedido solo existe en Shopify; Stripe, Revolut y Santander se definen
+    // por concepto, sin campos de tienda, pedido ni artículos.
+    @ViewBuilder private var platformFields: some View {
+        switch draft.platform {
+        case .shopify:
+            TextField("Tienda", text: $draft.store)
+            TextField("Pedido", text: $draft.order)
+            Toggle("Pedido incremental", isOn: $draft.incrementalOrder)
+                .accessibilityIdentifier("incrementalOrder")
+            Text("Suma 1 al pedido en cada aviso")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            IntegerField(label: "Artículos", value: $draft.itemCount)
+        case .stripe, .revolut, .santander:
+            TextField("Concepto", text: $draft.concept)
         }
     }
 

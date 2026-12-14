@@ -159,6 +159,12 @@ final class AppModel {
             if let index = next.history.firstIndex(where: { $0.id == item.id }) {
                 next.history[index].status = .submitted
             }
+            // El aviso enviado usa el pedido actual; solo tras la aceptación de
+            // iOS avanzamos la plantilla guardada. La vista previa no incrementa.
+            if IncrementalOrder.applies(to: template),
+               let index = next.templates.firstIndex(where: { $0.id == template.id }) {
+                next.templates[index].order = nextOrder(template.order)
+            }
             try persist(next)
             HapticManager.success()
             message = "Solicitud de prueba enviada a iOS."
@@ -218,6 +224,11 @@ final class AppModel {
             var session = try NotificationScheduler.plan(configuration: configuration, templates: templates,
                                                          availableSlots: remainingSlots, now: .now,
                                                          using: &generator)
+            // El primer aviso lleva el pedido guardado y los siguientes son
+            // consecutivos en orden cronológico. Historial y contenido de iOS
+            // usan estas copias, no la plantilla original.
+            let advanced = IncrementalOrder.applied(to: session.entries)
+            session.entries = advanced.entries
             var next = state
             next.configuration = configuration
             next.session = session
@@ -230,6 +241,13 @@ final class AppModel {
                 session.phase = .scheduled
                 next.session = session
                 SessionManager.append(session.entries.map { NotificationHistoryEntry($0, status: .scheduled) }, to: &next)
+                // Solo tras aceptar todas las solicitudes se guarda el pedido
+                // siguiente al último usado; un fallo deja la plantilla intacta.
+                if let finalOrder = advanced.finalOrder,
+                   let templateID = advanced.templateID,
+                   let index = next.templates.firstIndex(where: { $0.id == templateID }) {
+                    next.templates[index].order = finalOrder
+                }
                 try persist(next)
             } catch {
                 let scheduleFailure = error
@@ -388,6 +406,8 @@ final class AppModel {
             if var config = backup.defaultSession {
                 config.shopifyTemplate = translatedIDs[config.templateID(for: .shopify)]
                 config.stripeTemplate = translatedIDs[config.templateID(for: .stripe)]
+                config.revolutTemplate = translatedIDs[config.templateID(for: .revolut)]
+                config.santanderTemplate = translatedIDs[config.templateID(for: .santander)]
                 next.configuration = config
             }
             try persist(next)

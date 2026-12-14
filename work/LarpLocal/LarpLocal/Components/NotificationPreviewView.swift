@@ -89,8 +89,11 @@ struct NotificationPreviewView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 5))
                         .accessibilityHidden(true)
                 }
+                // El emisor de la tarjeta es la plataforma; el adjunto por
+                // defecto viene de artwork (RevolutLogo o SantanderLogo).
                 Text(template.platform.rawValue)
                     .font(.caption.weight(.semibold))
+                    .accessibilityIdentifier("previewPlatform")
                 Spacer(minLength: 4)
                 TimelineView(.everyMinute) { context in
                     Text(context.date, style: .time).font(.caption).monospacedDigit()

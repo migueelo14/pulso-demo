@@ -63,13 +63,27 @@ struct LocalAsset: Codable, Hashable, Identifiable, Sendable {
 
 enum SoundKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case order = "Pedido · Pulso", payment = "Pago · Pulso"
+    case shopify = "Shopify", stripe = "Stripe", revolut = "Revolut", santander = "Santander"
     case system = "Predeterminado de iOS", silent = "Silencio", imported = "Archivo local"
     var id: Self { self }
     var bundledFilename: String? {
         switch self {
         case .order: "pedido.wav"
         case .payment: "pago.wav"
+        case .shopify: "shopify.wav"
+        case .stripe: "stripe.wav"
+        case .revolut: "revolut.wav"
+        case .santander: "santander.wav"
         default: nil
+        }
+    }
+
+    static func platformKind(for platform: NotificationPlatform) -> SoundKind {
+        switch platform {
+        case .shopify: .shopify
+        case .stripe: .stripe
+        case .revolut: .revolut
+        case .santander: .santander
         }
     }
 }
@@ -104,6 +118,8 @@ struct NotificationTemplate: Codable, Equatable, Identifiable, Sendable {
     var body: String
     var store = "Tienda Aurora"
     var order = "#1042"
+    // Solo Shopify: suma uno al pedido al enviar la prueba o programar sesiones.
+    var incrementalOrder = false
     var itemCount = 2
     var concept = "Servicio profesional"
     var amount = AmountConfiguration()
@@ -122,16 +138,31 @@ struct NotificationTemplate: Codable, Equatable, Identifiable, Sendable {
         }
     }
 
+    private enum CodingKeys: String, CodingKey {
+        case id, platform, name, favorite, title, subtitle, body, store, order,
+             incrementalOrder, itemCount, concept, amount, image, imageAsset, sound
+    }
+
     static func standard(_ platform: NotificationPlatform) -> Self {
         switch platform {
         case .shopify:
             Self(id: platform.defaultID, platform: platform, name: "Pedido de tienda",
                  title: "Nuevo pedido", subtitle: "",
-                 body: "", sound: SoundChoice(kind: .order))
+                 body: "", sound: SoundChoice(kind: .shopify))
         case .stripe:
             Self(id: platform.defaultID, platform: platform, name: "Pago recibido",
                  title: "Pago recibido", subtitle: "",
-                 body: "", amount: AmountConfiguration(fixed: "89,00"), sound: SoundChoice(kind: .payment))
+                 body: "", amount: AmountConfiguration(fixed: "89,00"), sound: SoundChoice(kind: .stripe))
+        case .revolut:
+            Self(id: platform.defaultID, platform: platform, name: "Dinero recibido",
+                 title: "Dinero recibido", subtitle: "",
+                 body: "", concept: "Transferencia recibida",
+                 amount: AmountConfiguration(fixed: "89,00"), sound: SoundChoice(kind: .revolut))
+        case .santander:
+            Self(id: platform.defaultID, platform: platform, name: "Dinero recibido",
+                 title: "Dinero recibido", subtitle: "",
+                 body: "", concept: "Transferencia recibida",
+                 amount: AmountConfiguration(fixed: "89,00"), sound: SoundChoice(kind: .santander))
         }
     }
 
@@ -150,5 +181,30 @@ struct NotificationTemplate: Codable, Equatable, Identifiable, Sendable {
             throw DemoError.invalid("La plantilla contiene una referencia de imagen inesperada.")
         }
         _ = try CurrencyFormatter.bounds(for: amount)
+    }
+}
+
+extension NotificationTemplate {
+    // En una extensión para conservar el inicializador miembro que usa
+    // `standard(_:)`. decodeIfPresent absorbe estados guardados antes de que
+    // existiera `incrementalOrder`.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        platform = try container.decode(NotificationPlatform.self, forKey: .platform)
+        name = try container.decode(String.self, forKey: .name)
+        favorite = try container.decodeIfPresent(Bool.self, forKey: .favorite) ?? false
+        title = try container.decode(String.self, forKey: .title)
+        subtitle = try container.decodeIfPresent(String.self, forKey: .subtitle) ?? ""
+        body = try container.decodeIfPresent(String.self, forKey: .body) ?? ""
+        store = try container.decodeIfPresent(String.self, forKey: .store) ?? "Tienda Aurora"
+        order = try container.decodeIfPresent(String.self, forKey: .order) ?? "#1042"
+        incrementalOrder = try container.decodeIfPresent(Bool.self, forKey: .incrementalOrder) ?? false
+        itemCount = try container.decodeIfPresent(Int.self, forKey: .itemCount) ?? 2
+        concept = try container.decodeIfPresent(String.self, forKey: .concept) ?? "Servicio profesional"
+        amount = try container.decodeIfPresent(AmountConfiguration.self, forKey: .amount) ?? AmountConfiguration()
+        image = try container.decodeIfPresent(TemplateImage.self, forKey: .image) ?? .platform
+        imageAsset = try container.decodeIfPresent(LocalAsset.self, forKey: .imageAsset)
+        sound = try container.decode(SoundChoice.self, forKey: .sound)
     }
 }

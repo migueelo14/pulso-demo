@@ -265,4 +265,12 @@ describe('plantillas por defecto', () => {
   test('Stripe: 89,00 €', () => {
     assert.equal(formattedAmount(defaults('Stripe')), `89,00${NBSP}€`);
   });
+
+  test('Revolut: 89,00 €', () => {
+    assert.equal(formattedAmount(defaults('Revolut')), `89,00${NBSP}€`);
+  });
+
+  test('Santander: 89,00 €', () => {
+    assert.equal(formattedAmount(defaults('Santander')), `89,00${NBSP}€`);
+  });
 });

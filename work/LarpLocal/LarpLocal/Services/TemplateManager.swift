@@ -28,5 +28,7 @@ enum TemplateManager {
         state.templates.removeAll { $0.id == template.id }
         if state.configuration.shopifyTemplate == template.id { state.configuration.shopifyTemplate = nil }
         if state.configuration.stripeTemplate == template.id { state.configuration.stripeTemplate = nil }
+        if state.configuration.revolutTemplate == template.id { state.configuration.revolutTemplate = nil }
+        if state.configuration.santanderTemplate == template.id { state.configuration.santanderTemplate = nil }
     }
 }

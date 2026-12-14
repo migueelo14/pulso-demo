@@ -70,7 +70,7 @@ struct SessionControlView: View {
 
     @ViewBuilder private var sessionFields: some View {
         Picker("Plataformas", selection: $configuration.target) {
-            ForEach(SessionTarget.allCases) { Text($0.rawValue).tag($0) }
+            ForEach(SessionTarget.allCases) { Text($0.label).tag($0) }
         }
         Picker("Duración", selection: Binding(
             get: { customDuration ? 0 : configuration.durationMinutes },
@@ -125,8 +125,12 @@ struct SessionControlView: View {
             Picker("Plantilla", selection: Binding(
                 get: { selected.id },
                 set: { id in
-                    if current == .shopify { configuration.shopifyTemplate = id }
-                    else { configuration.stripeTemplate = id }
+                    switch current {
+                    case .shopify: configuration.shopifyTemplate = id
+                    case .stripe: configuration.stripeTemplate = id
+                    case .revolut: configuration.revolutTemplate = id
+                    case .santander: configuration.santanderTemplate = id
+                    }
                 }
             )) {
                 ForEach(options) { template in
